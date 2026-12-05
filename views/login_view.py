@@ -328,10 +328,24 @@ class LoginView(ctk.CTkFrame):
         self.password_entry.configure(show="" if self.show_pw_var.get() else "*")
 
     def _handle_login(self, _event=None) -> None:
-        """ Delegate credential verification to AuthController and route user."""
+        """ Pre-validate email via Validators, then authenticate via Controller"""
         email = self.email_var.get()
         password = self.password_var.get()
-
+        
+        #Pre-check using centralized Validators
+        valid_email, email_msg = Validators.validate_email(email)
+        if not valid_email:
+            messagebox.showwarning("Invalid Input", email_msg, parent=self.root)
+            self.email_entry.focus_set()
+            return
+        if not password.strip():
+            messagebox.showwarning(
+                "Invalid Input", "Password is required.", parent=self.root
+            )
+            self.password_entry.focus_set()
+            return
+        
+        # Delegate credential verification to AuthController
         success, message, user_session = self.auth_controller.login(email, password)
         if not success:
             messagebox.showerror("Authentication Failed", message, parent=self.root)
@@ -402,7 +416,7 @@ class LoginView(ctk.CTkFrame):
             ("FULL NAME", "full_name", "e.g.Alicia Ramnarine",False),
             ("EMAIL ADDRESS", "email", "e.g. alicia@tbs.tt",False),
             ("PASSWORD(MIN 6 CHARS)", "password", "Create a password", True),
-            ("PHONE NUMBER", "phone", "e.g. 868-123-4567", False),
+            ("PHONE NUMBER", "phone", "e.g. +868-123-4567", False),
             ("ADDRESS", "address", "22 Freeport Mission Road, Freeport",False),
             ("NATIONAL ID NUMBER", "national_id", "e.g. 19960412008",False),
             ]
@@ -464,20 +478,41 @@ class LoginView(ctk.CTkFrame):
         current_row += 1
                 
         def submit_registration() -> None:
-            """ Sends form inputs to AuthController and pre-fill login on success."""
-            # Delegate validation, hashing, and SQLite insert to controller
+            """Prevalidate via Validators, then create account via controller"""
+            full_name=vars_map["full_name"].get()
+            email=vars_map["email"].get()
+            password=vars_map["password"].get()
+            phone=vars_map["phone"].get()
+            address=vars_map["address"].get()
+            national_id=vars_map["national_id"].get()
+            
+            # Presentation-layer validation using centralized Validators
+            is_valid, val_msg = Validators.validate_registration(
+                full_name=full_name,
+                email=email,
+                password=password,
+                phone=phone,
+                address=address,
+                national_id=national_id,
+                require_national_id = True,
+            )
+            if not is_valid:
+                messagebox.showwarning("Sign Up Error", val_msg, parent=modal)
+                return
+            
+            # Sends form inputs to AuthController and pre-fill login on success.
             ok, msg = self.auth_controller.register_customer(
-                full_name=vars_map.get("full_name", tk.StringVar()).get(),
-                email=vars_map.get("email", tk.StringVar()).get(),
-                password=vars_map.get("password", tk.StringVar()).get(),
-                phone=vars_map.get("phone", tk.StringVar()).get(),
-                address=vars_map.get("address", tk.StringVar()).get(),
-                national_id=vars_map.get("national_id", tk.StringVar()).get(),
+                full_name=full_name,
+                email=email,
+                password=password,
+                phone=phone,
+                address=address,
+                national_id=national_id,
             )
             if ok:
                 messagebox.showinfo("Account Created", msg, parent=modal)
                 # Pre-fill normalized email on login screen for smooth UX
-                self.email_var.set(vars_map["email"].get().strip().lower())
+                self.email_var.set(email.strip().lower())
                 self.password_var.set("")
                 # Wipes plain-text password from memory before closing modal
                 vars_map["password"].set("")  # Clear registration modal password field
@@ -519,3 +554,4 @@ class LoginView(ctk.CTkFrame):
             corner_radius=10,
             font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
         ).grid(row=0, column=1, sticky="ew", padx=(6, 0))
+        
