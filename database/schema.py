@@ -1,7 +1,8 @@
 """
 File name: schema.py
 Project name: Taxi_Booking _System
-Description: Database Schema
+Description: Database Schema module defines and initializes the SQLite3 relational database schema 
+             and default seed data for the Taxi Booking System.
 """
 
 import sqlite3
