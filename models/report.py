@@ -17,6 +17,8 @@ import sqlite3
 # Built-in standard library providing type hints to improve code readability
 from typing import Any 
 
+from datetime import datetime
+
 import config
 
 #  Report Data Model Class (OOP Building Blocks & Analytics Queries)
@@ -40,7 +42,11 @@ class ReportModel:
     def _normalize_year_month(cls, year_month: str) -> str:
         """ Validate and strip a 'YYYY-MM'string to prevent wildcard injection"""
         clean_ym = (year_month or "").strip()
-        if not cls._YEAR_MONTH_PATTERN.match(clean_ym):
+        try:
+            datetime.strptime(clean_ym, "%Y-%m")
+            if len(clean_ym) != 7:
+                raise ValueError
+        except ValueError:
             raise ValueError(
                 f"Invalid reporting period '{year_month}'."
                 "Expected format: YYYY-MM ( e.g., 2026-11)."
