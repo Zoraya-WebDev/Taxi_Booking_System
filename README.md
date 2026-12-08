@@ -1,11 +1,12 @@
 # $\color{#3421B0}\textsf{Taxi Booking System (Street Wise Taxi App)}$  🚖 
 
+##### A centralized, role-based desktop application built with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
 
 ## 🌟 $\color{#3421B0}\textsf{Key Features by User Role}$
 
 ### 👨‍💼 $\color{#4132CD}\textsf{Customer (Customer Dashboard)}$
 
-### 👨‍✈️ $\color{#4132CD}\textsf{Driver (Driver Dashboard)}$
+### 🚕 $\color{#4132CD}\textsf{Driver (Driver Dashboard)}$
 
 ### 👨🏻‍💻 $\color{#4132CD}\textsf{Administrator (Administrator Dashboard)}$
 
