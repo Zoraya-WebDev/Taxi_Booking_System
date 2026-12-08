@@ -1,0 +1,20 @@
+#=================================================================================================
+# Project Dependencies (requirements.txt)
+#=================================================================================================
+# 1. Open the terminal or command prompt in the project root directory
+# 2. Install all of the required packages from this file
+#=================================================================================================
+#---Graphical User Interface (GUI)---
+# Modern UI wrapper built on top of Python's Standard Tkinter library customtkinter>=5.2.0
+
+# pip install customtkinter
+#=================================================================================================
+#---Imaging & Graphics---
+# Third-party imaging library (imported in Python as:  from PIL import Image) Pillow>=10.0.0
+
+# pip install Pillow
+#================================================================================================
+#---Testing Framework---
+# Used for writing and running automated unit and GUI tests
+
+pip install pytest
