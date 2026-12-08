@@ -7,12 +7,12 @@
 #---Graphical User Interface (GUI)---
 # Modern UI wrapper built on top of Python's Standard Tkinter library customtkinter>=5.2.0
 
-# pip install customtkinter
+ pip install customtkinter
 #=================================================================================================
 #---Imaging & Graphics---
 # Third-party imaging library (imported in Python as:  from PIL import Image) Pillow>=10.0.0
 
-# pip install Pillow
+ pip install Pillow
 #================================================================================================
 #---Testing Framework---
 # Used for writing and running automated unit and GUI tests
