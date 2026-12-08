@@ -1,4 +1,4 @@
-# $\color{#F54927}\textsf{Taxi Booking System (Street Wise Taxi App)}$  🚖 
+# $\color{#193CB8}\textsf{Taxi Booking System (Street Wise Taxi App)}$  🚖 
 
 
 ## Key Features by User Role
