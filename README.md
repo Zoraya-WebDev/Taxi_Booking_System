@@ -1,6 +1,7 @@
 # $\color{#3421B0}\textsf{Taxi Booking System (Street Wise Taxi App)}$  🚖 
 
 ##### A centralized, role-based desktop application built with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
+##### Engineered for **Trinidad and Tobago** 🇹🇹 transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
 
 ## 🌟 $\color{#3421B0}\textsf{Key Features by User Role}$
 
