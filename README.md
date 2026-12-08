@@ -12,7 +12,7 @@
 ## 🌟 $\color{#3421B0}\textsf{Additional Features}$
 
 
-## 🗃️ $\color{#3421B0}\textsf{Architecture & Engineering}$ 
+## 🗃️ $\color{#3421B0}\textsf{Architecture and Engineering}$ 
 
 
 
