@@ -13,6 +13,7 @@ from typing import Any
 # Standard Library: Record authentication event and database exceptions
 import logging
 
+# Local validation utility for the self registration modal and the customer booking a taxi
 from utils.validators import Validators
 
 # Customer Data Model Class (OOP Building Blocks and Data Persistence)
