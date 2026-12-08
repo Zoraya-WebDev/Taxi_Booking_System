@@ -1,0 +1,37 @@
+# Python bytecode & cache files
+_pycache_/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Runtime SQLite3 databases & journals
+data/*.db
+data/*.db-shm
+data/*.db-wal
+*.sqlite
+*.sqlite3
+
+# Runtime diagnostic logs
+logs/*.log
+*.log
+
+# Generated CSV reports and exports
+exports/*.csv
+
+# Automated testing and coverage caches
+.pytest_cache
+.coverage
+htmlcov/
+
+# IDE and OS metadata files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
