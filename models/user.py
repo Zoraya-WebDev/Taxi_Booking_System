@@ -150,10 +150,37 @@ class UserModel:
         # Converts all fetched sqlite3.Row items into a list of dicts
         return [dict(r) for r in cursor.fetchall()]
 
-def set_active_status(self, user_id: int, is_active: bool) -> None:
-    """ Enables or disables a user account"""
-    self.conn.execute(
-        "UPDATE users SET is_active = ? WHERE user_id = ?",
-        (1 if is_active else 0, user_id),
-    )
-    self.conn.commit()
+    def set_active_status(
+        self,
+        user_id: int,
+        is_active: bool,
+        acting_user_id: int | None = None,
+    ) -> None:
+        """Activate or suspend a user account while preventing self-lockout."""
+        if (
+            acting_user_id is not None
+            and int(user_id) == int(acting_user_id)
+            and not is_active
+        ):
+            raise ValueError(
+                "You cannot suspend your own active Administrator account."
+            )
+
+        cursor = self.conn.cursor()
+        cursor.execute(
+            "SELECT user_id FROM users WHERE user_id = ?",
+            (user_id,),
+        )
+        if cursor.fetchone() is None:
+            raise ValueError(f"User account #{user_id} was not found.")
+
+        active_flag = 1 if is_active else 0
+        try:
+            self.conn.execute(
+                "UPDATE users SET is_active = ? WHERE user_id = ?",
+                (active_flag, user_id),
+            )
+            self.conn.commit()
+        except sqlite3.Error:
+            self.conn.rollback()
+            raise
