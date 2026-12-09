@@ -4,21 +4,55 @@
 ##### Engineered for **Trinidad and Tobago** 🇹🇹 transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
 <img width="1839" height="906" alt="Customer Log In" src="https://github.com/user-attachments/assets/1ed22fcd-e3fa-4e58-982b-49950e129316" />
 
+## 🗃️ $\color{#3421B0}\textsf{Architecture and Engineering}$ 
+##### Developed using an **Iterative Software Development Lifecycle (SDLC)**, the TBS follows the **Model-View-Controller (MVC)** architectural pattern to strictly separate GUI rendering, business rules, and relational data persistence of the Street Wise Taxi App. This is so the program is easier to test, read, and maintain.
+
+##### *Start up and Database ($\color{#0000FF}\textsf{'main.py'}$, $\color{#0000FF}\textsf{'database/'}$): ** Initializes structured logging, enforces (with $\color{#0000FF}\textsf{'PRAGMA foreign(underscore)keys=ON'}$ ) via $\color{#0000FF}\textsf{'DatabaseConnection'}$, and runs idempotent database seeding via $\color{#0000FF}\textsf{'DatabaseSchemaManager'}$, ($\color{#0000FF}\textsf{'data/taxibooking.db'}$ is auto-created at runtime.
+##### *Model ($\color{#0000FF}\textsf{'models/'}$:**Six(6) model classes encapsulate parameterized SQLite CRUD queries across $\color{#0000FF}\textsf{users}$, $\color{#0000FF}\textsf{drivers}$, $\color{#0000FF}\textsf{bookings}$, $\color{#0000FF}\textsf{locations}$, and $\color{#0000FF}\textsf{reports}$.
+##### *View ($\color{#0000FF}\textsf{'views/'}$): ** Built with Tkinter, CustomTkinter, and Pillow to abstract raw SQLite queries behind dedicated role-specific dashboards ($\color{#0000FF}\textsf{'LoginView'}$, $\color{#0000FF}\textsf{'CustomerDashboard'}$, $\color{#0000FF}\textsf{'DriverDashboard'}$, $\color{#0000FF}\textsf{'AdminDashboard'}$).
+##### *Controller ($\color{#0000FF}\textsf{'controllers/'}$): ** Enforces Role-Based Access Control (RBAC), $\color{#0000FF}\textsf{'SessionManager'}$ workspace routing, plain passwords, and conflict-free driver dispatching.
+#### *Utilities ($\color{#0000FF}\textsf{'utils/'}$): ** Reusable helper modules for input validation ($\color{#0000FF}\textsf{'Validators'}$), TTD fare calculations ($\color{#0000FF}\textsf{'FareCalculator'}$), custom UI widgets ($\color{#0000FF}\textsf{'SearchableLocationBox'}$, $\color{#0000FF}\textsf{'StyleTreeview'}$), CSV/TXT report exporting ($\color{#0000FF}\textsf{'ReportExporter'}$).
+
 
 ## 🌟 $\color{#3421B0}\textsf{Key Features by User Role}$
 
 ### 👨‍💼 $\color{#4132CD}\textsf{Customer (Customer Dashboard)}$
-##### 
+##### * **Self-Registration: ** Register securely via a validation modal form capturing full name, address, phone number, email, and national identification number ($\color{#0000FF}\textsf{'Validators'}$).
+
+<img width="957" height="1303" alt="Self-Registration Modal" src="https://github.com/user-attachments/assets/177ad7ad-c30f-498e-a24d-c12dbda0b8bf" />
+
 #####
-##### Book a Taxi
+##### **Taxi Booking: ** Select tariff zone, active pickup and drop-off locations across Trinidad and Tobago, trip date, timeframe, and payment method ($\color{#0000FF}\textsf{'Cash'}$, $\color{#0000FF}\textsf{'Debit Card'}$, or $\color{#0000FF}\textsf{'Credit Card'}$). Before confirmation, $\color{#0000FF}\textsf{'FareCalculator')$ computes a TTD zone-based fare estimate, enforces intra-island boundaries, and verifies slot availability.
+
 <img width="2560" height="1346" alt="Book a Taxi - Customer" src="https://github.com/user-attachments/assets/6fb13a27-2c39-4b29-8cce-d0fbbe569b6b" />
+
 <img width="2560" height="1332" alt="Book a Taxi for Booking # 4- Customer" src="https://github.com/user-attachments/assets/c8ade932-04ac-46f7-86f1-dd550391e835" />
 
-##### My Trips History Tab
+##### **Trip Management:** Monitor real-time booking statuses ($\color{#0000FF}\textsf{'Pending'}$, $\color{#0000FF}\textsf{'Assigned'}$, $\color{#0000FF}\textsf{'In-Progress'}$, $\color{#0000FF}\textsf{'Completed'}$, $\color{#0000FF}\textsf{'Cancelled'}$, review trip history, and cancel upcoming rides with a required cancellation reason.
+
 <img width="2560" height="1329" alt="My Trips History" src="https://github.com/user-attachments/assets/16818816-8e5b-4e74-b33c-10e3a9089b61" />
 
-
 ### 🚕 $\color{#4132CD}\textsf{Driver (Driver Dashboard)}$
+##### **Unified Authentication:** Sign in via $\color{#0000FF}\textsf{'LoginView'}$, where $\color{#0000FF}\textsf{'SessionManager'}$ verifies active credentials and routes drivers to their dedicated workspace.
+
+
+##### **Schedule & Trip Execution:** View assigned schedules including customer contact details, pickup/drop-off points, timeframes, and TTD fare estimates. Start rides, confirm **Cash** or **Local Bank POS (Point of Sale)** card payments, mark trips as $\color{#0000FF}\textsf{'Completed'}$, or report last-minute cancellations. 
+
+##### Login
+<img width="2560" height="1379" alt="Login Driver Devon Maharaj" src="https://github.com/user-attachments/assets/b0b1329a-57a4-4a11-b748-7847481c1951" />
+
+##### Assigned Trip Schedule & Operations
+<img width="2560" height="1382" alt="Mark Trip as Completed" src="https://github.com/user-attachments/assets/6e69a2ec-145d-4be6-b705-583e25b862b6" />
+
+<img width="2558" height="1377" alt="Confirm Cash Payment" src="https://github.com/user-attachments/assets/c6b49329-8c7f-409a-ae33-63189f1e0bed" />
+
+##### Trip History
+
+
+
+
+
+
 
 ### 👨🏻‍💻 $\color{#4132CD}\textsf{Administrator (Administrator Dashboard)}$
 
@@ -45,12 +79,8 @@
 ## 🌟 $\color{#3421B0}\textsf{Additional Features}$
 
 
-## 🗃️ $\color{#3421B0}\textsf{Architecture and Engineering}$ 
-##### Developed using an **Iterative Software Development Lifecycle (SDLC)**, the TBS follows the **Model-View-Controller (MVC)** architectural pattern to strictly separate GUI rendering, business rules, and relational data persistence of the Street Wise Taxi App. This is so the program is easier to test, read, and maintain.
 
-##### *Start up and Database ($\color{#0000FF}\textsf{'main.py'}$, $\color{#0000FF}\textsf{'database/'}$): ** Initializes structured logging, enforces (with $\color{#0000FF}\textsf{'PRAGMA foreign\chars95 keys=ON'}$ ) via $\color{#0000FF}\textsf{'DatabaseConnection'}$, and runs idempotent database seeding via $\color{#0000FF}\textsf{'DatabaseSchemaManager'}$, ($\color{#0000FF}\text{'data/taxi\_booking.db'}$ is auto-created at runtime.
-##### *Model ($\color{#0000FF}\textsf{'models/'}$:**Six(6) model classes encapsulate parameterized SQLite CRUD queries across $\color{#0000FF}\textsf{users}$, $\color{#0000FF}\textsf{drivers}$, $\color{#0000FF}\textsf{bookings}$, $\color{#0000FF}\textsf{locations}$, and $\color{#0000FF}\textsf{reports}$.
-##### *View ($\color{#0000FF}\textsf{'views/'}$): ** Built with Tkinter, CustomTkinter, and Pillow to abstract raw SQLite queries behind dedicated role-specific dashboards ($\color{#0000FF}\textsf{'LoginView'}$, $\color{#0000FF}\textsf{'CustomerDashboard'}$, $\color{#0000FF}\textsf{'DriverDashboard'}$, $\color{#0000FF}\textsf{'AdminDashboard'}$).
+
 
 
 
