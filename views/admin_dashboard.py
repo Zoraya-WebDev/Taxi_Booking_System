@@ -790,6 +790,7 @@ class UsersFleetTab(ctk.CTkFrame):
         btn_bar = ctk.CTkFrame(header, fg_color="transparent")
         btn_bar.grid(row=0, column=1, sticky="e")
         
+        
         ctk.CTkButton(
             btn_bar,
             text=" + Register New User",
@@ -1096,12 +1097,55 @@ class LocationsTab(ctk.CTkFrame):
         self.rowconfigure(1, weight=1)
         self.columnconfigure(0, weight=1)
         
+        # Top header bar with title on the left and Add/Delete buttons on the right
+        header = ctk.CTkFrame(self, fg_color="transparent")
+        header.grid(row=0, column=0, sticky="ew", pady=(0, 12))
+        header.columnconfigure(0, weight=1)
+        
         ctk.CTkLabel(
             self,
             text="Pickup / Drop-off Locations & Tariff Zones",
             font=ctk.CTkFont(family="Segoe UI", size=20, weight="bold"),
             text_color=_TEXT_PRIMARY,            
         ).grid(row=0, column=0, sticky="w", pady=(0, 12))
+        
+        btn_bar = ctk.CTkFrame(header, fg_color="transparent")
+        btn_bar.grid(row=0, column=1, sticky="e")
+        
+        ctk.CTkButton(
+            btn_bar,
+            text="+ Add Location",
+            command=self._open_add_location_modal,
+            width=145,
+            height=36,
+            fg_color=_ORANGE_ACCENT,
+            hover_color=_ORANGE_HOVER,
+            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"), 
+        ).pack(side="left", padx=(0, 8))
+        
+        ctk.CTkButton(
+            btn_bar,
+            text="Delete Location",
+            command=self._delete_selected_location,
+            width=145,
+            height=36,
+            fg_color=_DANGER_RED,
+            hover="#DC2626",
+            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+        ).pack(side="left", padx=(0, 8))
+        
+        ctk.CTkButton(
+            btn_bar,
+            text="Refresh",
+            command=self.refresh,
+            width=90,
+            height=36,
+            fg_color=_BG_ELEVATED,
+            hover_color="#24324D",
+            border_color=_BORDER_COLOR,
+            border_width=1,
+            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+        ).pack(side="left")
         
         # Columns aligned with the 'locations' table schema in models/location.py
         cols = [
@@ -1135,6 +1179,140 @@ class LocationsTab(ctk.CTkFrame):
                 "Active" if loc.get("is_active") == 1 else "Inactive",
             ),
         )
+    
+    def _open_add_location_modal(self) -> None:
+        """ Open modal dialog to add a new Trinidad and Tobago location hub and tarrif zone."""
+        modal = ctk.CTkToplevel(self)
+        modal.title("Add Pickup / Drop-off Location")
+        modal.geometry("460x510")
+        modal.resizable(False, False)
+        modal.configure(fg_color=_BG_CANVAS)
+        modal.transient(self.winfo_toplevel())
+        modal.grab_set()
+        
+        modal.rowconfigure(0, weight=1)
+        modal.rowconfigure(1, weight=0)
+        modal.columnconfigure(0, weight=1)
+        
+        card = ctk.CTkFrame(
+            modal,
+            fg_color=_BG_SURFACE,
+            border_color=_SPECULAR_RIM,
+            border_width=1,
+            corner_radius=14,
+        )
+        card.grid(row=0, column=0, sticky="nsew", padx=18, pady=(18, 10))
+        
+        ctk.CTkLabel(
+            card,
+            text="Add New Hub Location",
+            font=ctk.CTkFont(family="Segoe UI", size=18, weight="bold"),
+            text_color=_TEXT_PRIMARY,
+        ).grid(row=0, column=0, sticky="w", padx=20, pady=(16, 10))
+        
+        fields = [
+            ("LOCATION NAME", "name", "e.g. Couva Market Hub"),
+            ("CITY / TOWN", "city_town", "e.g. Couva"),
+            ("STREET ADDRESS", "street", "e.g. Southern Main Road"),
+            ("AREA_CODE", "area_code", "e.g. COV-01"),
+            ("TARRIF ZONE (1-7)", "zone", "e.g. 4"),
+        ]
+        
+        entries: dict[str, ctk.CTkEntry] = {}
+        row_idx = 1
+        for label_txt, key, placeholder in fields:
+            ctk.CTkLabel(
+                card,
+                text=label_txt,
+                font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
+                text_color=_TEXT_MUTED,
+            ).grid(row=row_idx, column=0, sticky="w", padx=20, pady=(6, 2))
+            row_idx += 1
+            
+            entry = ctk.CTkEntry(
+                card,
+                placeholder_text=placeholder,
+                fg_color=_BG_CANVAS,
+                border_color=_BORDER_COLOR,
+                height=36,
+                corner_radius=9,
+            )
+            entry.grid(row=row_idx, column=0, sticky="ew", padx=20, pady=(0, 4))
+            entries[key] = entry
+            row_idx += 1
+            
+        entries["name"].focus_set()
+        
+        def save_location() -> None:
+            ok, msg = self.admin_controller.create_location(
+                name=entries["name"].get(),
+                city_town=entries["city_town"].get(),
+                street=entries["street"].get(),
+                area_code=entries["area_code"].get(),
+                zone_str=entries["zone"].get(),
+            )
+            if ok:
+                messagebox.showinfo("Location Added", msg, parent=modal)
+                modal.destroy()
+                self.refresh()
+            else:
+                messagebox.showerror("Validation / Save Error", msg, parent=modal)
+        
+        # Pinned bottom action buttons
+        footer = ctk.CTkFrame(modal, fg_color="transparent")
+        footer.grid(row=1, column=0, sticky="ew", padx=18, pady=(0,16))
+        footer.columnconfigure(0, weight=1)
+        footer.columnconfigure(1, weight=1)
+        
+        ctk.CTkButton(
+            footer,
+            text="Cancel",
+            command=modal.destroy,
+            fg_color=_BG_ELEVATED,
+            hover_color="#24324D",
+            border_color=_BORDER_COLOR,
+            border_width=1,
+            height=40,
+        ).grid(row=0, column=0, sticky="ew", padx=(0, 6))
+        
+        ctk.CTkButton(
+            footer,
+            text="Save Location",
+            command=save_location,
+            fg_color=_ORANGE_ACCENT,
+            hover_color=_ORANGE_HOVER,
+            height=40,
+            font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
+        ).grid(row=0, column=1, sticky="ew", padx=(6, 0))
+    
+    def _delete_selected_location(self) -> None:
+        """ Confirm and delete (or deactivate if in use) the selected location."""
+        loc = self.locations_table.get_selected_row()
+        if not loc:
+            messagebox.showwarning(
+                "No Selection",
+                "Please select a location row from the table first.",
+                parent=self,
+            )
+            return
+        if not messagebox.askyesno(
+            "Confirm Delete Location",
+            f"Delete location '{loc['name']}' (Zone{loc['zone']})?\n\n"
+            "Note: Locations linked to existing bookings will be marked Inactive"
+            " to preserve trip history.",
+            parent=self,
+        ):
+            return
+        
+        ok, msg = self.admin_controller.delete_location(
+            int(loc["location_id"])
+        )
+        if not ok:
+            messagebox.showinfo("Location Updated", msg, parent=self)
+            self.refresh()
+        else:
+            messagebox.showerror("Delete Error", msg, parent=self)
+           
 #===================================================================================================================================
 # 3F. ReportsTab (Monthly Analytics, CSV Export & Audit Trail)
 #===================================================================================================================================
