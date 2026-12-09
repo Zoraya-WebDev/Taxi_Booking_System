@@ -239,6 +239,64 @@ class AdminController:
             self.conn.rollback()
             self.logger.exception("Database error updating location")
             return False, f"Database error: {err}"
+        
+    def delete_location(self, location_id: int) -> tuple[bool, str]:
+        """  Delete an unused or unwanted location hub, or deactivate it if referenced by trips."""
+        if not self._is_authorized():
+            return False, "Unauthorized: Administrator privileges are required."
+        
+        loc = self.location.get_by_id(location_id)
+        if loc is None: 
+            return False, f"Location #{location_id} could not be found."
+        
+        # Check if any existing bookings reference this location
+        usage_row = self.conn.execute(
+            """ 
+            SELECT COUNT(*) AS cnt
+            FROM bookings
+            WHERE pickup_location_id = ? OR dropoff_location_id = ?
+            """,
+            (location_id, location_id),
+        ).fetchone()
+        in_use = int(usage_row["cnt"]) > 0 if usage_row else False
+        
+        try: 
+            if in_use:
+                # Preserve referential integrity by soft-deactivating used locatio hubs
+                self.conn.execute(
+                    "UPDATE locations SET is_active = 0 WHERE location_id = ?",
+                    (location_id,),
+                )
+                self.conn.commit()
+                self.report.log_audit(
+                    self.session.user_id,
+                    "Administrator",
+                    f"locations:{location_id}",
+                    f"Deactivated Location #{location_id} ('{loc['name']}') because it has an existing booking history.",
+                )
+                return (
+                    True,
+                    f"Location '{loc['name']}' has an existing trip history and was set to Inactive.",
+                )
+            self.conn.execute(
+                "DELETE FROM locations WHERE location_id =?",
+                (location_id,),
+            )
+            self.conn.commit()
+            self.report.log_audit(
+                self.session.user_id,
+                "Administrator",
+                "LOCATION_DELETED",
+                f"locations: {location_id}",
+                f"Deleted unused Location #{location_id} ('{loc['name']}')",
+            )
+            return True, f"Location '{loc['name']}' deleted permanently."
+        except sqlite3.Error as err:
+            self.conn.rollback()
+            self.logger.exception(
+                "Database error in deleting location #%s", location_id
+            )
+            return False, f"Database error: {err}"
 
 #--------------------------------------------------------------------------------------------------------------------
 # 3. Booking Dispatch, Conflict Verification & Unassignment
@@ -588,3 +646,4 @@ class AdminController:
             self.conn.rollback()
             self.logger.exception("Failed to log CSV export audit entry")
         return True, f"Monthly report exported to:\n{saved_path}"
+        
