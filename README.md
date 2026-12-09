@@ -2,7 +2,6 @@
 
 ##### A centralized, role-based desktop application built with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
 ##### Engineered for **Trinidad and Tobago** 🇹🇹 transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
-<img width="600" height="432" alt="Customer Log In" src="https://github.com/user-attachments/assets/1ed22fcd-e3fa-4e58-982b-49950e129316" />
 
 ## 🗃️ $\color{#3421B0}\textsf{Architecture and Engineering}$ 
 ##### Developed using an **Iterative Software Development Lifecycle (SDLC)**, the TBS follows the **Model-View-Controller (MVC)** architectural pattern to strictly separate GUI rendering, business rules, and relational data persistence of the Street Wise Taxi App. This is so the program is easier to test, read, and maintain.
@@ -15,6 +14,8 @@
 
 
 ## 🌟 $\color{#3421B0}\textsf{Key Features by User Role}$
+
+##### Please note that the images below are not the true image sizes. Click the images which will allow you to view the images accurately.
 
 ### 👨‍💼 $\color{#4132CD}\textsf{Customer (Customer Dashboard)}$
 ##### * **Self-Registration: ** Register securely via a validation modal form capturing full name, address, phone number, email, and national identification number ($\color{#0000FF}\textsf{'Validators'}$).
@@ -50,12 +51,14 @@
 
 <img width="600" height="432" alt="Trip History for Driver" src="https://github.com/user-attachments/assets/c0bf5dfe-8ec2-4ac7-a455-bdb8f2ef9ad9" />
 
-
-
-
 ### 👨🏻‍💻 $\color{#4132CD}\textsf{Administrator (Administrator Dashboard)}$
 
-##### Overview Tab
+##### **User and Fleet Management:**Sign in with elevated privileges to register Customer, Driver (including vehicle model, license plate, and driver's license number), or Administrator accounts with RBAC, and activate or suspend accounts.
+
+##### **Conflict-Free Dispatching:**Assign available drivers to pending/unassigned bookings. Before saving, $\color{#0000FF}\textsf{'BookingModel's'}$ check driver conflict pads requested trip windows with $\color{#0000FF}\textsf{'BUFFER MINUTES'}$ (**15-minute** turnaround buffer) on both ends and evaluates strict interval intersection to strictly prevent double-booking.
+
+##### **System Governance and Reports:** Create, update, or cancel booking, configure pickup/drop-off location hubs and tariff zone rates, audit immutable, and export monthly operational reports to CSV.
+
 <img width="600" height="432" alt="Admin Dashboard - Overview Tab " src="https://github.com/user-attachments/assets/227dc57c-82b6-4171-a4e7-fc98d616581c" />
 
 ##### User and Fleet Tab
@@ -77,17 +80,32 @@
 
 ## 🌟 $\color{#3421B0}\textsf{Additional Features}$
 
+##### Beyond the baseline dispatch functionality, sever enhancement were engineered to strengthen usability, pricing transparency, and governance:
 
+##### **Dual-Mode Location Selector ($\color{#0000FF}\textsf{'SearchableLocationBox'}$):** Combines cascading $\color{#0000FF}\textsf{'Zone -> City/Town -> Street'}$ dropdowns with a custom type-ahead search widget filtering in real time.
 
+##### **7-Zone Tariff Engine ($\color{#0000FF}\textsf{'FareCalculator'}$:**Computes accurate **TT\$** fares via a $\color{#0000FF}\textsf{'7x7'}$ tariff matrix, applying same-area discounts, remote location hub surcharges, and **Tobago (Zone 7) intra-island boundary validation**.
 
-
+##### **In-Taxi POS Support and Governance ($\color{#0000FF}\textsf{'ReportModel'}$, $\color{#0000FF}\textsf{'ReportExporter'}$):** Supports Local Bank POS card payments (**LINX / Visa / Mastercard**), logs all critical state transitions in an immutable $\color{#0000FF}\textsf{'audit logs'}$ table, and exports monthly reports to **UTF-8 CSV**.
 
 
 ## 🛠️ $\color{#3421B0}\textsf{Technical Stack}$
 
+##### **Language:** Python 3.13.15
+##### **GUI Frameworks:** Tkinter and CustomTkinter 5.2.0
+##### **Imaging & Graphics:** Pillow 10.0.0
+##### **Database:** SQLite3 
+##### **Testing Framework:** pytest
+##### **Architecture:** Model-View-Controller (MVC)
+
 
 ## 🔄 $\color{#3421B0}\textsf{Prerequisites}$ 
 
+##### Please view the $\color{#0000FF}\textsf{'requirements.txt'}$ file for the $\color{#0000FF}\textsf{'pip'}$ (Python packing installer) for:
+
+##### 1. CustomTkinter 
+##### 2. Pillow
+##### 3. Pytest
 
 ## 🖥️ $\color{#3421B0}\textsf{Usage}$
 
@@ -96,4 +114,4 @@
 
 
 ## 📁 $\color{#3421B0}\textsf{Project Structure}$
-## Project Structure
+
