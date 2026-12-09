@@ -48,7 +48,7 @@
 ## 🗃️ $\color{#3421B0}\textsf{Architecture and Engineering}$ 
 ##### Developed using an **Iterative Software Development Lifecycle (SDLC)**, the TBS follows the **Model-View-Controller (MVC)** architectural pattern to strictly separate GUI rendering, business rules, and relational data persistence of the Street Wise Taxi App.
 
-##### *Start up and Database ($\color{#0000FF}\textsf{'main.py'}$, '$\color{#0000FF}\textsf{database/}$'):
+##### *Start up and Database ($\color{#0000FF}\textsf{'main.py'}$, $\color{#0000FF}\textsf{'database/'}$):
 
 
 ## 🛠️ $\color{#3421B0}\textsf{Technical Stack}$
