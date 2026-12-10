@@ -107,10 +107,15 @@
 ##### 2. Pillow
 ##### 3. Pytest
 
+
 ## 🖥️ $\color{#3421B0}\textsf{Usage}$
 
 
 ## 🧪 $\color{#3421B0}\textsf{Running Tests}$
+
+##### Key Test Cases (reference: test_booking_workflows.py, requirements.txt) 
+<img width="600" height="450" alt="image" src="https://github.com/user-attachments/assets/7e65b259-985c-4a0a-ae57-1a66532240b1" />
+
 
 
 ## 📁 $\color{#3421B0}\textsf{Project Structure}$
