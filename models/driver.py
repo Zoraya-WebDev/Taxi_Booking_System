@@ -168,7 +168,7 @@ class DriverModel:
         """ Return a single joined driver record by foreign key user_id."""
         cursor = self.conn.cursor()
         cursor.execute(
-            f"{self._BASE_SELECT} WHERE d.user_id = ?"
+            f"{self._BASE_SELECT} WHERE d.user_id = ?",
             (user_id,),
         )
         row = cursor.fetchone()
@@ -178,7 +178,7 @@ class DriverModel:
         """ Return a single joined driver record by primary driver_id."""
         cursor = self.conn.cursor()
         cursor.execute(
-            f"{self._BASE_SELECT}WHERE d.driver_id = ?",
+            f"{self._BASE_SELECT} WHERE d.driver_id = ?",
             (driver_id,),
         )
         row = cursor.fetchone()
