@@ -1,13 +1,14 @@
 """
 File name: schema.py
 Project name: Taxi_Booking _System
-Description: Database Schema Manager 
+Description: Database Schema
 """
 
 # Standard library import for SQLite3 relational database access
 import sqlite3
 # Standard library import for structured runtime logging
 import logging
+
 
 class DatabaseSchemaManager: 
     """ Encapsulates DDL schema creation and idempotent seed date population
@@ -76,7 +77,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   end_time TEXT NOT NULL,
   fare REAL NOT NULL CHECK (fare >= 0),
   status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Assigned', 'In-Progress', 'Completed', 'Cancelled')),
-  payment_method TEXT NOT NULL DEFAULT 'Cash' CHECK (payment_method IN ('Cash', 'Card', 'Bank Transfer')),
+  payment_method TEXT NOT NULL DEFAULT 'Cash' CHECK (payment_method IN ('Cash', 'Card', 'Debit Card', 'Credit Card', 'Bank Transfer')),
   payment_status TEXT NOT NULL DEFAULT 'Unpaid' CHECK (payment_status IN ('Unpaid', 'Paid')),
   cancelled_by TEXT CHECK (cancelled_by IN ('Customer', 'Driver', 'Administrator') OR cancelled_by IS NULL),
   cancellation_reason TEXT,
@@ -125,7 +126,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_actor_action ON audit_logs(actor_user_
         Args:
             cursor: An active 'sqlite3.Cursor' instance passed from 'initialize_database()'
                 operating within an open database transaction.
-                operating within an open database transactions.
+             
         """
         # Local list of tuples containing default user credentials and role assignment
         users_seed = [
@@ -138,13 +139,13 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_actor_action ON audit_logs(actor_user_
             ("Marcus Ali", "marcus.driver@tbs.tt", "driver125", "868-678-1214",
              "102 Chaguanas Main Road, Chaguanas", "Driver"),
             ("Cassidy Faith Baksh", "cassidy@tbs.tt", "driver126", "868-774-4466",
-             "14 High Street, San Fernando", "Driver",)
+             "14 High Street, San Fernando", "Driver"),
             ("Meghan Sawyer", "meghan.driver@tbs.tt", "driver127", "868-350-4320",
              "33 Diego Martin Main Road, Diego Martin", "Driver"),
             ("Timothy Mohammed", "timothy.driver@tbs.tt", "driver128", "868-286-1212",
              "15 Point Fortin Main Road, Point Fortin", "Driver"),
             ("Suresh Pierre", "suresh.driver@tbs.tt", "driver129", "868-304-1190",
-             "24 Milford Road, Crown Point, Tobago", "Driver")
+             "24 Milford Road, Crown Point, Tobago", "Driver"),
             ("Alicia Ramnarine", "alicia.cust@tbs.tt", "cust123", "868-345-8890",
              "22 Freeport Mission Road, Freeport", "Customer"),
         ]
@@ -159,7 +160,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_actor_action ON audit_logs(actor_user_
         )
         # Local list of tuples mapping driver emails to vehicle and licensing metadata
         drivers_seed = [
-            ("devon.driver@tbs.tt", "TCD 1234", "Toyota Corolla", "148291B"),
+            ("devon.driver@tbs.tt", "PCD 1234", "Toyota Corolla", "148291B"),
             ("keron.driver@tbs.tt", "PBG 5678", "Nissan AD Wagon", "084729C"),
             ("marcus.driver@tbs.tt", "HDE 2109", "Nissan Tiida", "192048B"),
             ("cassidy.driver@tbs.tt", "HDP 4482", "Hyundai Elantra", "139482B"),
@@ -167,14 +168,15 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_actor_action ON audit_logs(actor_user_
             ("timothy.driver@tbs.tt", "HCK 6129", "Kia Cerato", "20581B"),
             ("suresh.driver@tbs.tt", "HDB 5023", "Nissan Note", "193170B"),
         ]
-        # Batch INSERT driver profiles, dynamically resolving user_id via email lookup subquery
+        # Batch INSERT driver profiles, dynamically resolving user_id via email lookup subquery.
+        # NOTE: If a driver email does not match any user email, the driver will not be inserted
+        # due to the foreign key constraint on user_id.
         cursor.executemany(
             """
             INSERT OR IGNORE INTO drivers
                 (user_id, license_plate, vehicle_model, license_number)
             VALUES (
-                (SELECT user_id FROM users WHERE email = ?),
-                ?, ?, ?
+                (SELECT user_id FROM users WHERE email = ?), ?, ?, ?
             )
             """,
             drivers_seed,
@@ -330,7 +332,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_actor_action ON audit_logs(actor_user_
         except sqlite3.Error as e:
             try:
                 self.conn.rollback()
-            # Catch secondary SQLite errors if the connectio is already closed or cannot rollback
+            # Catch secondary SQLite errors if the connection is already closed or cannot rollback
             except sqlite3.Error as rollback_error:
                 self.logger.error("Rollback failed during database initialization: %s", rollback_error)
             self.logger.exception("Failed to initialize database schema")
