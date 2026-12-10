@@ -464,6 +464,67 @@ class AdminController:
             self.conn.rollback()
             self.logger.exception("Database error assigning driver to booking")
             return False, f"Database error: {err}"
+    
+    # Confirmation popup window
+    def get_booking_confirmation_details(self, booking_id:int) -> dict[str, Any] | None:
+        """ Fetches full booking, customer and assigned driver, and route details for the confirmation popup."""
+        if not self._is_authorized():
+            return None
+        
+        self.conn.row_factory = sqlite3.Row
+        row = self.conn.execute(
+            """ 
+            SELECT
+                b.booking_id,
+                b.created_at,
+                b.trip_date,
+                b.start_time,
+                b.end_time,
+                b.fare,
+                b.payment_method,
+                b.status,
+                c.customer_id,
+                cu.full_name AS customer_name,
+                cu.phone AS customer_phone,
+                cu.email AS customer_email,
+                d.driver_id,
+                du.full_name AS driver_name,
+                du.phone AS driver_phone,
+                du.email AS driver_email,
+                d.license_plate,
+                d.vehicle_model,
+                d.license_number,
+                p.name AS pickup_name,
+                p.street AS pickup_street,
+                p.city_town AS pickup_city,
+                p.zone AS pickup_zone,
+                dl.name AS dropoff_name,
+                dl.street AS dropoff_street,
+                dl.city_town AS dropoff_city,
+                dl.zone AS dropoff_zone
+            FROM bookings b
+            JOIN customers c ON b.customer_id = c.customer_id
+            JOIN users cu ON c.user_id = cu.user_id
+            LEFT JOIN drivers d ON b.driver_id = d.driver_id
+            LEFT JOIN users du ON d.user_id = du.user_id
+            JOIN locations p ON b.pickup_location_id = p.location_id
+            JOIN locations dl ON b.dropoff_location_id = dl.location_id
+            WHERE b.booking_id = ?
+            """,
+            (booking_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        
+        data = dict(row)
+        data["created_at"] = data.get("created_at") or "Recorded at Booking"
+        data["pickup_address"] = (
+            f"{data['pickup_name']} - {data['pickup_street']}, {data['pickup_city']} (Zone {data['pickup_zone']})"
+        )
+        data["dropoff_address"] = (
+            f"{data['dropoff_name']} - {data['dropoff_street']}, {data['dropoff_city']} (Zone {data['dropoff_zone']})"    
+        )
+        return data
         
     def unassign_driver(self, booking_id:int, reason: str ="Driver unassigned by Administrator") -> tuple[bool, str]:
         """ Clears the assigned driver from an 'Assigned' booking and reverts status to 'Pending'. """  
