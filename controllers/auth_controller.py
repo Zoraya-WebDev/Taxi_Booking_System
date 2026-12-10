@@ -201,7 +201,7 @@ class AuthController:
         clean_email = (email or "").strip().lower()
         clean_password =(password or "").strip()
         clean_phone = (phone or "").strip()
-        clean_address = (phone or "").strip()
+        clean_address = (address or "").strip()
         clean_nid = (national_id or "").strip()
         
         is_valid, val_msg = Validators.validate_registration(
@@ -317,7 +317,7 @@ class AuthController:
             # Insert base account ( 7 columns match 7 values)
             cursor.execute(
                 """
-                INSERT INTO users(full_name, email, password, phone, address, role, is active)
+                INSERT INTO users(full_name, email, password, phone, address, role, is_active)
                 VALUES (?, ?, ?, ?, ?, ?, 1)
                 """,
                 (clean_name, clean_email, clean_password, clean_phone, clean_address, role),
@@ -365,4 +365,3 @@ class AuthController:
             self.conn.rollback()
             self.logger.exception("Database error during administrator registration")
             return False, f"Database error: {err}"
-        
