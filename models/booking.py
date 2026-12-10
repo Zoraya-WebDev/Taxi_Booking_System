@@ -266,7 +266,7 @@ class BookingModel:
         if booking is None:
             raise ValueError(f"Booking #{booking_id} is not found")
         
-        if booking["status"] in ("Completed, Cancelled"):
+        if booking["status"] in ("Completed", "Cancelled"):
             raise ValueError(
                 f"Cannot assign a driver to a {booking['status']} booking."
             )
