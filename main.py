@@ -6,14 +6,22 @@ Created by: Zoraya Seeram
 """
 # Standard Library: Access Windows C APIs to prevent blurry UI scaling
 import ctypes
+
 # Standard Library: Detect OS platform and route logs to stdout
 import sys
-# Standard Library: 
+
+# Standard Library: Resolves log directory paths safely across operating systems
 from pathlib import Path
+
 # Import SQLite3
 import sqlite3
-# Standard Library: 
+
+# Standard library: Parse logger_config.json when external log config exists
+import json
+
+# Standard library: Configure structured application and diagnostic logging
 import logging
+import logging.config
 
 # Standard GUI toolkit: Handle low-level TclErrors, dialogs, and Treeview
 import tkinter as tk
@@ -66,6 +74,23 @@ def enable_high_dpi_aware() -> None:
                 # Fail silently if OS restricts DPI modification; app launches normally
                 pass
 
+def setup_logging() -> None:
+    """ Configure application logging via logger_config.json with a safe basicConfig fallback."""
+    log_cfg_path = config.BASE_DIR / "logger_config.json" 
+    if log_cfg_path.exists():
+        with open(log_cfg_path, "r", encoding="utf-8") as f:
+            cfg = json.load(f)
+            # Override filename with config.LOG_FILE so app.log always writes inside BASE_DIR
+            cfg["handlers"]["file"]["filename"] = config.LOG_FILE
+            logging.config.dictConfig(cfg)
+    else: 
+        logging.basicConfig(
+            level=logging.INFO,
+            format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+            handlers=[
+                logging.StreamHandler(), 
+                logging.FileHandler(config.LOG_FILE, encoding="utf-8")],
+        )
 #==================================================================================================
 # 2. APPLICATION CONTROLLER CLASS
 #===================================================================================================
