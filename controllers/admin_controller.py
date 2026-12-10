@@ -271,6 +271,7 @@ class AdminController:
                 self.report.log_audit(
                     self.session.user_id,
                     "Administrator",
+                    "LOCATION_DEACTIVATED",
                     f"locations:{location_id}",
                     f"Deactivated Location #{location_id} ('{loc['name']}') because it has an existing booking history.",
                 )
@@ -708,3 +709,4 @@ class AdminController:
             self.logger.exception("Failed to log CSV export audit entry")
         return True, f"Monthly report exported to:\n{saved_path}"
         
+    
