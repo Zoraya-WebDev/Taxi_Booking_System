@@ -118,6 +118,174 @@ class StyledTreeview(ctk.CTkFrame):
             return None
         return self._row_map.get(selection[0])
 
+#=============================================================================================
+#  2. MODAL POPUP: BookingConfirmationPopup (Full Booking, Customer and Driver Details)
+#=============================================================================================
+class BookingConfirmationPopup(ctk.CTkToplevel):
+    """ Modal summary popup displaying full details for any selected or newly assigned booking."""
+    def __init__(self, parent: tk.Misc, details: dict[str, Any]) -> None:
+        super().__init__(parent)
+        booking_id = details.get("booking_id", "N/A")
+        self.title(f"Booking Details - ID #{booking_id}")
+        self.geometry("460x580")
+        self.resizable(False, False)
+        self.configure(fg_color=_BG_CANVAS)
+        
+        # Keeps popup centered and modal over AdminDashboard
+        self.transient(parent.winfo_toplevel())
+        self.grab_set()
+        self.focus_force()
+        
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(1, weight=1)
+        
+        # Top Header Banner
+        header_frame = ctk.CTkFrame(
+            self,
+            fg_color=_BG_ELEVATED,
+            border_color=_SPECULAR_RIM,
+            border_width=1,
+            corner_radius=12,
+        )
+        header_frame.grid(row=0, column=0, sticky="ew", padx=18, pady=(16, 10))
+        
+        ctk.CTkLabel(
+            header_frame,
+            text=f"Currently Viewing Booking (ID: {booking_id})",
+            font=ctk.CTkFont(family="Segoe UI", size=15, weight="bold"),
+            text_color=_ORANGE_ACCENT,
+        ).pack(anchor="w", padx=16, pady=(12, 2))
+        
+        ctk.CTkLabel(
+            header_frame,
+            text=f"Booking Made: {details['created_at']}",
+            font=ctk.CTkFont(family="Segoe UI", size=12),
+            text_color=_TEXT_MUTED,
+        ).pack(anchor="w", padx=16, pady=(0, 12))
+        
+        # Scrollable Details Body Card
+        body = ctk.CTkScrollableFrame(
+            self,
+            fg_color=_BG_SURFACE,
+            border_color=_BORDER_COLOR,
+            border_width=1,
+            corner_radius=12,
+        )
+        body.grid(row=1, column=0, sticky="nsew", padx=18, pady=(0, 12))
+        body.columnconfigure(0, weight=1)
+        
+        # Section 1: Customer Details
+        self._add_section_header(body, "Customer:")
+        self._add_detail_line(body, " Customer ID", str(details["customer_id"]))
+        self._add_detail_line(body, "Customer's Name", str(details["customer_name"]))
+        self._add_detail_line(body, "Phone number", str(details["customer_phone"]))
+        self._add_detail_line(body, "Email Address", str(details["customer_email"]))
+        
+        self._add_divider(body)
+        
+        # Section 2: Assigned Driver Details
+        self._add_section_header( body, "Assigned Driver:")
+        if details.get("driver_id") is not None:
+            self._add_detail_line(body, "Driver ID", str(details["driver_id"]))
+            self._add_detail_line(body, "Driver's Name", str(details["driver_name"]))
+            self._add_detail_line(body, "Phone Number", str(details["driver_phone"]))
+            self._add_detail_line(body, "Email Address", str(details["driver_email"]))
+            self._add_detail_line(
+                body,
+                "Vehicle",
+                f"{details['vehicle_model']} ({details['license_plate']})",
+            )
+            self._add_detail_line(body, "Driver's License No.", str(details["license_number"]))
+        else:
+            self._add_detail_line(body, "Assignment", "Unassigned (Awaiting Driver Dispatch)")
+        
+        self._add_divider(body)
+        
+        # Section 3: Pickup, Destination/Drop-off, Schedule and Fare
+        self._add_section_header(body, "Pickup Location:")
+        ctk.CTkLabel(
+            body,
+            text=str(details["pickup_address"]),
+            wraplength=380,
+            justify="left",
+            font=ctk.CTkFont(family="Segoe UI", size=12),
+            text_color=_TEXT_PRIMARY,
+        ).pack(anchor="w", padx=14, pady=(0, 8))
+        
+        self._add_section_header(body, "Drop-off Location")
+        ctk.CTkLabel(
+            body,
+            text=str(details["dropoff_address"]),
+            wraplength=380,
+            justify="left",
+            font=ctk.CTkFont(family="Segoe UI", size=12),
+            text_color=_TEXT_PRIMARY,
+        ).pack(anchor="w", padx=14, pady=(0, 10))
+        
+        self._add_detail_line(
+            body,
+            "Schedule",
+            f"{details['trip_date']} | {details["start_time"]} - {details['end_time']}",
+        )
+        currency = getattr(config, "CURRENCY_SYMBOL", "TT$")
+        fare_val = float(details["fare"])
+        self._add_detail_line(
+            body,
+            "Fare & Payment Method",
+            f"{currency}{fare_val:,.2f} ({details['payment_method']})",
+        )
+        
+        # Status Highlight
+        status_text = str(details["status"])
+        status_color = _DANGER_RED if status_text == "Cancelled" else _SUCCESS_GREEN
+        ctk.CTkLabel(
+            body,
+            text=f"Status: {status_text}",
+            font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
+            text_color=status_color,
+        ).pack(anchor="w", padx=14, pady=(10, 12))
+        
+        # Bottom Exit Button
+        ctk.CTkButton(
+            self,
+            text="Exit",
+            command=self._close,
+            fg_color=_BLUE_PRIMARY,
+            hover_color=_BLUE_HOVER,
+            height=38,
+            corner_radius=10,
+            font=ctk.CTkFont(family="Segoe UI", size=13, weight="bold"),
+        ).grid(row=2, column=0, sticky="ew", padx=18, pady=(0, 16))
+        
+        self.protocol("WM_DELETE_WINDOW", self._close)
+        
+    def _add_section_header(self, parent: ctk.CTkScrollableFrame, title: str) -> None:
+        ctk.CTkLabel(
+            parent,
+            text=title,
+            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+            text_color=_ORANGE_ACCENT,
+        ).pack(anchor="w", padx=14, pady=(8,2))
+    
+    def _add_detail_line(self, parent: ctk.CTkScrollableFrame, label:str, value:str) -> None:
+        ctk.CTkLabel(
+            parent,
+            text=f"{label}: {value}",
+            wraplength=380,
+            justify="left",
+            font=ctk.CTkFont(family="Segoe UI", size=12),
+            text_color=_TEXT_PRIMARY,
+        ).pack(anchor="w", padx=14, pady=1)
+    
+    def _add_divider(self, parent:ctk.CTkScrollableFrame) -> None:
+        ctk.CTkFrame(parent, height=1, fg_color=_BORDER_COLOR).pack(
+            fill="x", padx=14, pady=(8, 4)
+        )
+    
+    def _close(self) -> None:
+        self.grab_release()
+        self.destroy()
+                
 #===================================================================================================================================
 # 3A. OverviewTab (KPIs & Urget Dispatch Queue) 
 #===================================================================================================================================
@@ -208,6 +376,16 @@ class OverviewTab(ctk.CTkFrame):
         ]
         self.pending_table = StyledTreeview(queue_card, cols)
         self.pending_table.grid(row=1, column=0, sticky="nsew", padx=14, pady=(0, 14))
+        self.pending_table.tree.bind("<Double-1>", lambda _: self._view_selected_pending_booking())
+    
+    def _view_selected_pending_booking(self) -> None:
+        """ Opens BookingConfirmationPopup when Admin double-clicks a pending booking row."""
+        booking = self.pending_table.get_selected_row()
+        if not booking:
+            return
+        details = self.admin_controller.get_booking_confirmation_details(int(booking["booking_id"]))
+        if details:
+            BookingConfirmationPopup(self, details)
     
     def _create_kpi_card(
         self, parent: ctk.CTkFrame, col: int, title: str, initial_val: str, accent: str
@@ -391,6 +569,18 @@ class DispatchTab(ctk.CTkFrame):
             font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
         ).pack(side="right", padx=6, pady=10)
         
+        ctk.CTkButton(
+            dispatch_card,
+            text="View Details",
+            command= self._view_selected_booking,
+            fg_color=_BG_SURFACE,
+            hover_color="#24324D",
+            border_color=_SPECULAR_RIM,
+            border_width=1,
+            width=115,
+            font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
+        ).pack(side="right", padx=6, pady=10)
+        
         # Master Bookings Table
         cols =[
             ("booking_id", "ID", 65),
@@ -405,6 +595,8 @@ class DispatchTab(ctk.CTkFrame):
         ]
         self.bookings_table = StyledTreeview(self, cols)
         self.bookings_table.grid(row=2, column=0, sticky="nsew")
+        self.bookings_table.tree.bind("<Double-1>", lambda _: self._view_selected_booking())
+        
     
     def refresh(self) -> None:
         """ Reloads active driver dropdown options and filtered booking rows."""
@@ -509,6 +701,27 @@ class DispatchTab(ctk.CTkFrame):
             self.refresh()
         else:
             messagebox.showerror("Dispatch Conflict / Error", msg, parent=self)
+    
+    def _view_selected_booking(self) -> None:
+        """ Opens the BookingConfirmationPopup for any selected Customer or Administrator booking."""
+        booking = self.bookings_table.get_selected_row()
+        if not booking:
+            messagebox.showwarning(
+                "No Selection",
+                "Please select a booking row in the table first.",
+                parent=self,
+            )
+            return
+        booking_id = int(booking["booking_id"])
+        details = self.admin_controller.get_booking_confirmation_details(booking_id)
+        if details:
+            BookingConfirmationPopup(self, details)
+        else:
+            messagebox.showerror(
+                "Not Found",
+                f"Could not load details for Booking #{booking_id}.",
+                parent=self,
+            )
         
     def _assign_selected_driver(self) -> None:
         """ Verify schedule conflicts and dispatch selected driver to booking."""
@@ -517,6 +730,7 @@ class DispatchTab(ctk.CTkFrame):
             messagebox.showwarning("No Selection", "Please select a booking from the table.",
             parent=self)
             return
+        
         selected_label = self.driver_menu.get()
         driver_id = self.driver_option_map.get(selected_label)
         
@@ -535,10 +749,15 @@ class DispatchTab(ctk.CTkFrame):
             messagebox.showwarning("No Driver", "Please select an active driver.", parent=self)
             return
         
+        booking_id = int(booking["booking_id"])
         ok, msg = self.admin_controller.assign_driver(booking_id=int(booking["booking_id"]), driver_id=driver_id,)
         if ok:
-            messagebox.showinfo("Dispatch Confirmed", msg, parent=self)
             self.refresh()
+            details = self.admin_controller.get_booking_confirmation_details(booking_id)
+            if details:
+                BookingConfirmationPopup(self, details)
+            else:
+                messagebox.showinfo("Dispatch Confirmed", msg, parent=self)
         else:
             messagebox.showerror("Schedule Conflict or Dispatch Error", msg, parent=self)
     
@@ -656,9 +875,24 @@ class DispatchTab(ctk.CTkFrame):
                 payment_method=payment_method,
             )
             if ok:
-                messagebox.showinfo("Booking Created", msg, parent=modal)
                 modal.destroy()
                 self.refresh()
+                # Extracts the new booking ID from "Booking #123 created for..."
+                new_id = None
+                if "#" in msg:
+                    try:
+                        new_id = int(msg.split("#")[1].split()[0])
+                    except (IndexError, ValueError):
+                        new_id = None
+                details = (
+                    self.admin_controller.get_booking_confirmation_details(new_id)
+                    if new_id is not None
+                    else None
+                )
+                if details:
+                    BookingConfirmationPopup(self, details)
+                else:
+                    messagebox.showinfo("Booking Created", msg, parent=modal)             
             else:
                 messagebox.showerror("Booking Error", msg, parent=modal)
                 
@@ -1622,3 +1856,4 @@ class AdminDashboard(ctk.CTkFrame):
             auth_controller=self.auth_controller,
             session=self.session,
         )
+
