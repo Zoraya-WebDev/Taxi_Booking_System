@@ -16,5 +16,8 @@
 #================================================================================================
 #---Testing Framework---
 # Used for writing and running automated unit and GUI tests
-
+1. Pytest
 pip install pytest
+
+2. Unittest
+python -m unittest discover -s tests -v
