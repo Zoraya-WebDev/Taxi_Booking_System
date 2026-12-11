@@ -1848,8 +1848,12 @@ class AdminDashboard(ctk.CTkFrame):
     
     def _handle_logout(self) -> None:
         """ Clear SessionManager and return to LoginView cleanly."""
-        self.session.logout()
-        self.destroy()
+        self.auth_controller.logout()
+        if self.on_logout is not None:
+            self.on_logout()
+        else:
+            self.session.logout()
+            self.destroy()
        
         LoginView(
             root=self.root,
