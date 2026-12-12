@@ -95,7 +95,7 @@
 ##### **GUI Frameworks:** Tkinter and CustomTkinter 5.2.0
 ##### **Imaging & Graphics:** Pillow 10.0.0
 ##### **Database:** SQLite3 
-##### **Testing Framework:** pytest
+##### **Testing Framework:** unittest
 ##### **Architecture:** Model-View-Controller (MVC)
 
 
@@ -105,7 +105,7 @@
 
 ##### 1. CustomTkinter 
 ##### 2. Pillow
-##### 3. Pytest
+##### 3. Unittest
 
 
 ## 🖥️ $\color{#3421B0}\textsf{Usage}$
