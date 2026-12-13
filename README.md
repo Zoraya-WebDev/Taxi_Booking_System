@@ -91,11 +91,13 @@
 
 ## 🛠️ $\color{#3421B0}\textsf{Technical Stack}$
 
+##### **Development Environment (IDE):**Visual Studio Code
 ##### **Language:** Python 3.13.15
 ##### **GUI Frameworks:** Tkinter and CustomTkinter 5.2.0
 ##### **Imaging & Graphics:** Pillow 10.0.0
-##### **Database:** SQLite3 
-##### **Testing Framework:** unittest
+##### **Database (Built-in):** SQLite3 
+##### **Database Inspection Tool:**SQLite Viewer for VS Code
+##### **Testing Framework (Built-in):** unittest
 ##### **Architecture:** Model-View-Controller (MVC)
 
 
