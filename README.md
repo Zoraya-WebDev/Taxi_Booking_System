@@ -12,7 +12,9 @@
 ##### *Controller ($\color{#0000FF}\textsf{'controllers/'}$): ** Enforces Role-Based Access Control (RBAC), $\color{#0000FF}\textsf{'SessionManager'}$ workspace routing, plain passwords, and conflict-free driver dispatching.
 #### *Utilities ($\color{#0000FF}\textsf{'utils/'}$): ** Reusable helper modules for input validation ($\color{#0000FF}\textsf{'Validators'}$), TTD fare calculations ($\color{#0000FF}\textsf{'FareCalculator'}$), custom UI widgets ($\color{#0000FF}\textsf{'SearchableLocationBox'}$, $\color{#0000FF}\textsf{'StyleTreeview'}$), CSV/TXT report exporting ($\color{#0000FF}\textsf{'ReportExporter'}$).
 
----
+<svg width="1000" height="4" xmlns="http://w3.org">
+  <rect width="1000" height="4" fill="#000000" />
+</svg>
 
 ## 🌟 $\color{#3421B0}\textsf{Key Features by User Role}$
 
