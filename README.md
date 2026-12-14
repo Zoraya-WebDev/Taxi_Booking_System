@@ -90,15 +90,18 @@
 
 
 ## 🛠️ $\color{#3421B0}\textsf{Technical Stack}$
+| Layer / Category | Technology / Package | Source | Purpose |
+| :--- | :--- | :--- | :--- | 
+| **Development Environment** | **Visual Studio Code (VS Code) | IDE | Code editing, integrated terminal, debugging, running 'unittest' |
+| **Language** | Python '3.13.15' | Core runtime | Application logic and Model-View-Controller architecture |
+| **GUI Frameworks** | tkinter | Python Standard Library | Base windowing and event loop |
+| ** Modern UI** | customkkinter '5.2.0' | requirements.txt | Modern dark-mode widgets , glassmorphism cards, and styling | 
+| **Imaging & Graphics** | Pillow '10.0.0'| requirements.txt | Loading and scaling images (e.g., tbs_login.jpg) | 
+| **Database** | sqlite3 | Python Standard Library | Local relational database and foreign key enforcement |
+| **Database Inspection Tool** | SQLite Viewer | Inspecting tables, schemas, and live records in the 'taxi_booking.db' file |
+| **Logging and Config** | 'logging' / JSON | Python Standard Library | Base desktop windowing and event loop |
+| **Testing Framework (Built-in)** | 'unittest' | Python Standard Library | Automated unit and integrated test suite for 'test_booking_workflows.py' file |
 
-##### **Development Environment (IDE):**Visual Studio Code
-##### **Language:** Python 3.13.15
-##### **GUI Frameworks:** Tkinter and CustomTkinter 5.2.0
-##### **Imaging & Graphics:** Pillow 10.0.0
-##### **Database (Built-in):** SQLite3 
-##### **Database Inspection Tool:**SQLite Viewer for VS Code
-##### **Testing Framework (Built-in):** unittest
-##### **Architecture:** Model-View-Controller (MVC)
 
 
 ## 🔄 $\color{#3421B0}\textsf{Prerequisites}$ 
