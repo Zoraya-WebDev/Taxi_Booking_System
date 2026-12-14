@@ -98,7 +98,7 @@
 | ** Modern UI** | customkkinter '5.2.0' | requirements.txt | Modern dark-mode widgets , glassmorphism cards, and styling | 
 | **Imaging & Graphics** | Pillow '10.0.0'| requirements.txt | Loading and scaling images (e.g., tbs_login.jpg) | 
 | **Database** | sqlite3 | Python Standard Library | Local relational database and foreign key enforcement |
-| **Database Inspection Tool** | SQLite Viewer | Inspecting tables, schemas, and live records in the 'taxi_booking.db' file |
+| **Database Inspection Tool** | SQLite Viewer | VS Code Extension | Inspecting tables, schemas, and live records in the 'taxi_booking.db' file |
 | **Logging and Config** | 'logging' / JSON | Python Standard Library | Base desktop windowing and event loop |
 | **Testing Framework (Built-in)** | 'unittest' | Python Standard Library | Automated unit and integrated test suite for 'test_booking_workflows.py' file |
 
