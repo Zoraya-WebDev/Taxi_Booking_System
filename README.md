@@ -12,6 +12,7 @@
 ##### *Controller ($\color{#0000FF}\textsf{'controllers/'}$): ** Enforces Role-Based Access Control (RBAC), $\color{#0000FF}\textsf{'SessionManager'}$ workspace routing, plain passwords, and conflict-free driver dispatching.
 #### *Utilities ($\color{#0000FF}\textsf{'utils/'}$): ** Reusable helper modules for input validation ($\color{#0000FF}\textsf{'Validators'}$), TTD fare calculations ($\color{#0000FF}\textsf{'FareCalculator'}$), custom UI widgets ($\color{#0000FF}\textsf{'SearchableLocationBox'}$, $\color{#0000FF}\textsf{'StyleTreeview'}$), CSV/TXT report exporting ($\color{#0000FF}\textsf{'ReportExporter'}$).
 
+---
 
 ## 🌟 $\color{#3421B0}\textsf{Key Features by User Role}$
 
@@ -33,6 +34,8 @@
 
 <img width="600" height="432" alt="My Trips History" src="https://github.com/user-attachments/assets/16818816-8e5b-4e74-b33c-10e3a9089b61" />
 
+---
+
 ### 🚕 $\color{#4132CD}\textsf{Driver (Driver Dashboard)}$
 ##### **Unified Authentication:** Sign in via $\color{#0000FF}\textsf{'LoginView'}$, where $\color{#0000FF}\textsf{'SessionManager'}$ verifies active credentials and routes drivers to their dedicated workspace.
 
@@ -50,6 +53,8 @@
 ##### Trip History
 
 <img width="600" height="432" alt="Trip History for Driver" src="https://github.com/user-attachments/assets/c0bf5dfe-8ec2-4ac7-a455-bdb8f2ef9ad9" />
+
+---
 
 ### 👨🏻‍💻 $\color{#4132CD}\textsf{Administrator (Administrator Dashboard)}$
 
@@ -77,6 +82,7 @@
 
 <img width="600" height="432" alt="Reports Tab for Administrator" src="https://github.com/user-attachments/assets/2b8d639b-b230-4c5e-8c39-f59d8a5702ed" />
 
+---
 
 ## 🌟 $\color{#3421B0}\textsf{Additional Features}$
 
