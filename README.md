@@ -26,7 +26,7 @@
 <img width="600" height="432" alt="Self-Registration Modal" src="https://github.com/user-attachments/assets/177ad7ad-c30f-498e-a24d-c12dbda0b8bf" />
 
 #####
-##### **Taxi Booking: ** Select tariff zone, active pickup and drop-off locations across Trinidad and Tobago, trip date, timeframe, and payment method ($\color{#0000FF}\textsf{'Cash'}$, $\color{#0000FF}\textsf{'Debit Card'}$, or $\color{#0000FF}\textsf{'Credit Card'}$). Before confirmation, $\color{#0000FF}\textsf{'FareCalculator')$ computes a TTD zone-based fare estimate, enforces intra-island boundaries, and verifies slot availability.
+##### **Taxi Booking: ** Select tariff zone, active pickup and drop-off locations across Trinidad and Tobago, trip date, timeframe, and payment method ($\color{#0000FF}\textsf{'Cash'}$, $\color{#0000FF}\textsf{'Debit Card'}$, or $\color{#0000FF}\textsf{'Credit Card'}$). Before confirmation, ($\color{#0000FF}\textsf{'FareCalculator'}$) computes a TTD zone-based fare estimate, enforces intra-island boundaries, and verifies slot availability.
 
 <img width="600" height="432" alt="Book a Taxi - Customer" src="https://github.com/user-attachments/assets/6fb13a27-2c39-4b29-8cce-d0fbbe569b6b" />
 
