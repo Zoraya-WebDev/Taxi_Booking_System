@@ -1,9 +1,17 @@
+<div align="center">
+
 # $\color{#3421B0}\textsf{Taxi Booking System (Street Wise Taxi App)}$  🚖 
 
 ** A Centralized, Role-Based Taxi Booking System Desktop Application for Trinidad and Tobago**
 
-![Python](https://img.sheilds.io/badge/Python-3.13.15-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.13.15-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![GUI](https://img.shields.io/badge/GUI-CustomTkinter_5.2.0-3421B0?style=for-the-badge)
+![Database](https://img.shields.io/badge/Database-SQLite3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Architecture](https://img.shields.io/badge/Architecture-Strict_MVC-4132CD?style=for-the-badge)
+![Tests](https://img.shields.io/badge/Tests-unittest_(In--Memory_SQLite)-16A34A?style=for-the-badge)
+
+[Setup Instructions] (#-step-by-step-setup--installation) • [Usage & Credentials](#-usage--default-credentials) • [Architecture](#-architecture--engineering) • [DatabaseSchema](#-relational-database-schema) • [Role Workflows & U.I.](#-role-based-workflows--ui-walkthrough) • [Testing](#-automated-testing)
+</div>
 
 ##### A centralized, role-based desktop application built with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
 ##### Engineered for **Trinidad and Tobago** 🇹🇹 transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
