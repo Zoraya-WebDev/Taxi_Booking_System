@@ -13,7 +13,13 @@
 [Setup Instructions](#-step-by-step-setup--installation) • [Usage & Credentials](#-usage--default-credentials) • [Architecture](#-architecture--engineering) • [DatabaseSchema](#-relational-database-schema) • [Role Workflows & U.I.](#-role-based-workflows--ui-walkthrough) • [Testing](#-automated-testing)
 </div>
 
-##### A centralized, role-based desktop application built with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
+--
+
+# $\color(#3421B0)\textsf{Executive Overview}$
+The Street Wise Taxi App (Taxi Booking System)** is a desktop application engineered with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
+
+> [!NOTE]
+> **Regional Coverage & Tariff Scrope:** Supports **93 pre-seeded pickup and drop-off hubs** spanning Trinidad ($\color(#0000FF)\textsf{Zones 1-6}$) and Tobago (# $\color(#0000FF)\textsf{Zone 7}$)
 ##### Engineered for **Trinidad and Tobago** 🇹🇹 transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
