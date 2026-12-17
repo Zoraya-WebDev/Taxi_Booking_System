@@ -19,7 +19,13 @@
 The Street Wise Taxi App (Taxi Booking System)** is a desktop application engineered with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
 
 > [!NOTE]
-> **Regional Coverage & Tariff Scrope:** Supports **93 pre-seeded pickup and drop-off hubs** spanning Trinidad # $\color(#3421B0)\textsf{(Zone 1-7)}$ and Tobago #$\color(#0000FF)\textsf{Zone 7}$
+> **Regional Coverage & Tariff Scrope:** Supports **93 pre-seeded pickup and drop-off hubs** spanning Trinidad (Zone 1-7) and Tobago (Zone 7)
+
+---
+
+## 🔄 $\color(#3421B0)\textsf{Step-by-Step Setup \& Installation}$
+
+
 ##### Engineered for **Trinidad and Tobago** 🇹🇹 transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
