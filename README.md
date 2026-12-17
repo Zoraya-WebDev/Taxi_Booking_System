@@ -10,7 +10,7 @@
 ![Architecture](https://img.shields.io/badge/Architecture-Strict_MVC-4132CD?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/Tests-unittest_(In--Memory_SQLite)-16A34A?style=for-the-badge)
 
-[Setup Instructions] (#-step-by-step-setup--installation) • [Usage & Credentials](#-usage--default-credentials) • [Architecture](#-architecture--engineering) • [DatabaseSchema](#-relational-database-schema) • [Role Workflows & U.I.](#-role-based-workflows--ui-walkthrough) • [Testing](#-automated-testing)
+[Setup Instructions](#-step-by-step-setup--installation) • [Usage & Credentials](#-usage--default-credentials) • [Architecture](#-architecture--engineering) • [DatabaseSchema](#-relational-database-schema) • [Role Workflows & U.I.](#-role-based-workflows--ui-walkthrough) • [Testing](#-automated-testing)
 </div>
 
 ##### A centralized, role-based desktop application built with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
