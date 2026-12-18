@@ -23,10 +23,6 @@ The Street Wise Taxi App (Taxi Booking System)** is a desktop application engine
 
 ---
 
-## 🔄 $\color(#3421B0)\textsf{Step-by-Step Setup \& Installation}$
-
-
-
 ##### Engineered for **Trinidad and Tobago** 🇹🇹 transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
