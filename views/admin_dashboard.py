@@ -1577,6 +1577,27 @@ class ReportsTab(ctk.CTkFrame):
         
         ctk.CTkLabel(
             export_box,
+            text="Report:",
+            font=ctk.CTkFont(family="Segoe UI", size=12),
+            text_color=_TEXT_MUTED,
+        ).pack(side="left", padx=(0, 6))
+        
+        self.report_type_menu = ctk.CTkOptionMenu(
+            export_box,
+            values=["Monthly Bookings", "Monthly Revenue", "System Audit Trail"],
+            width=165,
+            height=34,
+            fg_color=_BG_ELEVATED,
+            button_color=_BLUE_PRIMARY,
+            button_hover_color=_BLUE_HOVER,
+            text_color=_TEXT_PRIMARY,
+            font=ctk.CTkFont(family="Segoe UI", size=12),
+        )
+        self.report_type_menu.set("Monthly Bookings")
+        self.report_type_menu.pack(side="left", padx=(0, 10))
+        
+        ctk.CTkLabel(
+            export_box,
             text="Period(YYYY-MM):",
             font=ctk.CTkFont(family="Segoe UI", size=12),
             text_color=_TEXT_MUTED,
@@ -1595,7 +1616,7 @@ class ReportsTab(ctk.CTkFrame):
         
         ctk.CTkButton(
             export_box,
-            text="Export Bookings to CSV",
+            text="Export to CSV",
             command=self._export_csv,
             fg_color=_ORANGE_ACCENT,
             hover_color=_ORANGE_HOVER,
@@ -1627,19 +1648,30 @@ class ReportsTab(ctk.CTkFrame):
     
     def _export_csv(self) -> None:
         """ Prompts for save location and exports the selected YYYY-MM report."""
+        report_type = self.report_type_menu.get()
         ym = self.month_entry.get().strip() or datetime.now().strftime("%Y-%m")
+        
+        slug_map = {
+            "Monthly Bookings": "tbs_bookings",
+            "Monthly Revenue": "tbs_revenue",
+            "System Audit Trail": "tbs_audit",
+        }
+        prefix = slug_map.get(report_type, "tbs_report")
+        
         filepath = filedialog.asksaveasfilename(
             parent=self,
+            initialdir=config.EXPORTS_DIR,
             defaultextension=".csv",
-            initialfile=f"tbs_report_{ym}.csv",
+            initialfile=f"{prefix}_{ym}.csv",
             filetypes=[("CSV File", "*.csv")],
-            title="Export Booking Summary Report",
+            title=f"Export {report_type} Report",
         )
         if not filepath:
             return
       
-        ok, msg = self.admin_controller.export_monthly_csv(ym, filepath)
+        ok, msg = self.admin_controller.export_report_csv(report_type, ym, filepath)
         if ok:
+            self.refresh()
             messagebox.showinfo("Export Complete", msg, parent=self)
         else:
             messagebox.showerror("Export Failed", msg, parent=self)
