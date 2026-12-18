@@ -662,8 +662,11 @@ class AdminController:
         if not valid:
             return False, result, {}
         
-        kpis = self.report.get_monthly_kpis(result)
-        return True, f"Loaded analytics for {result}.", kpis
+        try:
+            kpis = self.report.get_monthly_kpis(result)
+            return True, f"Loaded analytics for {result}.", kpis
+        except ValueError as err:
+            return False, str(err), {}
 
     def get_recent_audit_logs(self, limit: int = 100) -> list[dict[str, Any]]:
         """ Return recent system and user audit trail entries for admin review."""
@@ -672,8 +675,13 @@ class AdminController:
         safe_limit = max(1, min(int(limit), 1000))
         return self.report.get_recent_audit_logs(safe_limit)
     
-    def export_monthly_csv(self, year_month:str, filepath: str | None = None) -> tuple[bool,str]:
-        """ Export a month's booking records to CSV and log the export action."""
+    def export_report_csv(
+        self,
+        report_type: str,
+        year_month: str,
+        filepath: str | None = None,
+    ) -> tuple[bool, str]:
+        """ Export Monthly Bookings, Monthly Revenue, or System Audit reports to CSV and log the action"""
         if not self._is_authorized():
             return False, "Unauthorized: Administrator privileges required."
         
@@ -681,32 +689,63 @@ class AdminController:
         if not valid:
             return False, result
         
-        headers, rows = self.report.get_monthly_export_rows(result)
-        if not rows:
-            return False, f"No booking records found for {result}."
+        report_map ={
+            "Monthly Bookings":(
+                "tbs_bookings",
+                "bookings",
+                self.report.get_monthly_export_rows,
+            ),
+            "Monthly Revenue":(
+                "tbs_revenue",
+                "bookings",
+                self.report.get_monthly_revenue_export_rows,
+            ),
+            "System Audit Trail":(
+                "tbs_audit",
+                "audit_logs",
+                self.report.get_audit_export_rows,
+            ),
+        }
+        if report_type not in report_map:
+            return False, f"Invalid report type selected: '{report_type}'."    
         
+        prefix, target_entity, query_fn = report_map[report_type]
+        try:
+            headers, rows = query_fn(result)
+        except ValueError as err:
+            return False, str(err)
+        
+        if not rows:
+            return False, f"No {report_type.lower()} records found for {result}."
         try:
             saved_path = ReportExporter.export_to_csv(
                 headers=headers,
                 rows=rows,
                 filepath=filepath,
-                prefix=f"tbs_report_{result}",
+                prefix=f"{prefix}_{result}",
             )
         except OSError as io_err:
-            self.logger.exception("File I/O error exporting monthly CSV report")
-            return False, f"Unable to save CSV file (close the file if open in Excel and verify folder permissions):\n{io_err}"
-        
+            self.logger.exception("File I/O error exporting %s CSV report", report_type)
+            return (
+                False, 
+                f"Unable to save CSV file (close the file if open in Excel and verify folder permissions):\n{io_err}",
+            )
         try:
-            self.report.log_audit(
-                self.session.user_id,
-                "Administrator",
-                "CSV_REPORT_EXPORTED",
-                "bookings",
-                f"Exported monthly report for {result} to '{saved_path}'.",
+             self.report.log_audit(
+                 self.session.user_id,
+                 "Administrator",
+                 "CSV_REPORT_EXPORTED",
+                 target_entity,
+                 f"Exported {report_type} report for {result} to '{saved_path}'.",
             )
         except sqlite3.Error:
-            self.conn.rollback()
-            self.logger.exception("Failed to log CSV export audit entry")
-        return True, f"Monthly report exported to:\n{saved_path}"
+             self.conn.rollback()
+             self.logger.exception("Failed to log CSV export audit entry")
         
+        return True, f"Monthly {report_type} report exported to:\n{saved_path}"
+        
+    
+    def export_monthly_csv(self, year_month:str, filepath: str | None = None) -> tuple[bool,str]:
+        """ Backward-compatible wrapper for exporting monthly bookings records. Export a month's booking records to CSV and log the export action."""
+        return self.export_report_csv("Monthly Bookings", year_month, filepath)
     
