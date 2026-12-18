@@ -10,6 +10,7 @@ Description: Unit test suite verifying the four core booking workflows against
                  - Driver last-minute cancellation on active assigned trips
              3. Assigning a driver ( conflict-free dispatch and status update)
              4. Prevent overlapping bookings (time-window & buffer collisions)
+             5. Multi-Report CSV Exports & Period Validation
 """
 # Standard library: Provide structured unit test assertions and fixtures
 import unittest
@@ -18,7 +19,7 @@ import unittest
 import sqlite3
 
 # Standard library: Generate valid future dates and temporary export paths
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import tempfile
 
@@ -196,7 +197,7 @@ class TestBookingWorkflows(unittest.TestCase):
         
         cancel_ok, cancel_msg = self.customer_ctrl.cancel_booking(
             booking_id=1,
-            reason="Flight delayed until next week",
+            reason="Family Emergency.",
         )
         self.assertTrue(cancel_ok)
         self.assertIn("cancelled", cancel_msg.lower())
@@ -206,7 +207,7 @@ class TestBookingWorkflows(unittest.TestCase):
         ).fetchone()
         self.assertEqual(row1["status"], "Cancelled")
         self.assertEqual(row1["cancelled_by"], "Customer")
-        self.assertEqual(row1["cancellation_reason"], "Flight delayed until next week")
+        self.assertEqual(row1["cancellation_reason"], "Family Emergency.")
         
         # Booking # 2: Started ('In-Progress') -> Customer cancellation blocked
         self.customer_ctrl.create_booking(
@@ -338,5 +339,55 @@ class TestBookingWorkflows(unittest.TestCase):
         self.assertFalse(assign2_ok)
         self.assertIn("Assignment Blocked", assign2_msg)
         
-        if __name__ == "__main__": 
-            unittest.main()
+    #====================================================================
+    # TEST CASE 5: MULTI-REPORT CSV EXPORTS & PERIOD VALIDATION
+    #====================================================================
+    def test_05_multi_report_csv_exports(self) -> None:
+        """ Admin can export Bookings, Revenue, and Audit CSVs and invalid period are rejected."""
+        ym = self.trip_date[:7]  # Extracts 'YYYY-MM' from self.trip_date
+        
+        # Create and complete a paid booking so Bookings, Revenue, and Audit logs all have rows
+        self.customer_ctrl.create_booking(
+            pickup_location_id=1,
+            dropoff_location_id=55,
+            trip_date=self.trip_date,
+            start_time="08:00",
+            end_time="08:45",
+            payment_method="Debit Card",
+        )
+        self.admin_ctrl.assign_driver(booking_id=1, driver_id=1)
+        self.driver_ctrl.start_trip(booking_id=1)
+        self.driver_ctrl.complete_trip(booking_id=1)
+        
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path= Path(tmp_dir)
+            
+            # 1. Monthly Booking CSV
+            b_path = tmp_path / f"tbs_bookings_{ym}.csv"
+            ok_b, _ = self.admin_ctrl.export_report_csv("Monthly Bookings", ym, str(b_path))
+            self.assertTrue(ok_b)
+            self.assertTrue(b_path.exists())
+            self.assertIn("Booking ID,Trip Date", b_path.read_text(encoding="utf-8"))
+            
+            # 2. Monthly Revenue CSV
+            r_path = tmp_path / f"tbs_revenue_{ym}.csv"
+            ok_r, _ = self.admin_ctrl.export_report_csv("Monthly Revenue", ym, str(r_path))
+            self.assertTrue(ok_r)
+            self.assertTrue(r_path.exists())
+            self.assertIn("Collected Revenue (TT$)", r_path.read_text(encoding="utf-8"))
+            
+            # 3. System Audit Trail CSV (uses current UTC YYYY-MM from SQLite datetime('now'))
+            audit_ym = datetime.now(timezone.utc).strftime("%Y-%m")
+            a_path = tmp_path / f"tbs_audit_{audit_ym}.csv"
+            ok_a, _ = self.admin_ctrl.export_report_csv("System Audit Trail", audit_ym, str(a_path))
+            self.assertTrue(ok_a)
+            self.assertTrue(a_path.exists())
+            self.assertIn("CSV_REPORT_EXPORTED", a_path.read_text(encoding="utf-8"))
+            
+            # 4. Invalid YYYY-MM format (e.g., month '13') is cleanly rejected
+            bad_ok, bad_msg = self.admin_ctrl.export_report_csv("Monthly Bookings", "2026-13")
+            self.assertFalse(bad_ok)
+            self.assertIn("YYYY-MM", bad_msg)
+        
+if __name__ == "__main__": 
+    unittest.main()
