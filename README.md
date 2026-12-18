@@ -15,15 +15,12 @@
 
 --
 
-# $\color(#3421B0)\textsf{Executive Overview}$
-The Street Wise Taxi App (Taxi Booking System)** is a desktop application engineered with **Python 3.13.15**, **Tkinter**, **CustomTkinter**, and **SQLite3**
-
 > [!NOTE]
 > **Regional Coverage & Tariff Scrope:** Supports **93 pre-seeded pickup and drop-off hubs** spanning Trinidad (Zone 1-7) and Tobago (Zone 7)
 
 ---
 
-##### Engineered for **Trinidad and Tobago** 🇹🇹 transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
+##### Engineered for **Trinidad and Tobago** transit operations, the TBS automates taxi reservations, taxi driver allocation and dispatch administration 
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
@@ -145,18 +142,10 @@ The Street Wise Taxi App (Taxi Booking System)** is a desktop application engine
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-
-## 🖥️ $\color{#3421B0}\textsf{Usage}$
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-## 🧪 $\color{#3421B0}\textsf{Running Tests}$
-
 ##### Key Test Cases (reference: test_booking_workflows.py, requirements.txt) 
-<img width="600" height="450" alt="image" src="https://github.com/user-attachments/assets/7e65b259-985c-4a0a-ae57-1a66532240b1" />
+
+<img width="600" height="450" alt="test_evidence" src="https://github.com/user-attachments/assets/f5b45622-65d6-4ed3-9d45-153d75612fd0" />
 
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-## 📁 $\color{#3421B0}\textsf{Project Structure}$
 
