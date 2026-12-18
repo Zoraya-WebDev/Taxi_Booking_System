@@ -26,7 +26,8 @@ class ReportModel:
     """ Encapsulates SQL queries for audit logs, KPI metrics, and CSV exports."""
     
     # Class attribute: Enforces strict 'YYYY-MM' month filter formatting
-    _YEAR_MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9][1[0-2]])$")
+    _YEAR_MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+
     
     def __init__(self, conn: sqlite3.Connection) -> None:
         # Dependency injection to reuse shared SQLite connection
@@ -42,14 +43,10 @@ class ReportModel:
     def _normalize_year_month(cls, year_month: str) -> str:
         """ Validate and strip a 'YYYY-MM'string to prevent wildcard injection"""
         clean_ym = (year_month or "").strip()
-        try:
-            datetime.strptime(clean_ym, "%Y-%m")
-            if len(clean_ym) != 7:
-                raise ValueError
-        except ValueError:
+        if not cls._YEAR_MONTH_PATTERN.match(clean_ym):
             raise ValueError(
                 f"Invalid reporting period '{year_month}'."
-                "Expected format: YYYY-MM ( e.g., 2026-11)."
+                "Expected format: YYYY-MM (e.g., 2026-11)."
             )
         return clean_ym
     
@@ -156,8 +153,45 @@ class ReportModel:
         rows = [list(r) for r in cursor.fetchall()]
         return headers, rows
     
+    def get_monthly_revenue_export_rows(self, year_month: str) -> tuple[list[str], list[list[Any]]]:
+        """Returns (headers, rows) for daily revenue and trip status breakdown in 'YYYY-MM"""
+        clean_ym= self._normalize_year_month(year_month)
+        
+        headers =[
+            "Trip Date",
+            "Total Bookings",
+            "Completed Trips",
+            "Cancelled Trips",
+            "Active Trips",
+            "Collected Revenue (TT$)",
+            "Pending Revenue (TT$)",
+            "Total Billed (TT$)"
+        ]
+        
+        cursor = self.conn.cursor()
+        cursor.execute(
+            """ 
+            SELECT
+                trip_date,
+                COUNT(*) AS total_bookings,
+                COALESCE(SUM (CASE WHEN status = 'Completed' THEN 1 ELSE 0 END),0) AS completed_trips,
+                COALESCE(SUM (CASE WHEN status = 'Cancelled' THEN 1 ELSE 0 END),0) AS cancelled_trips,
+                COALESCE(SUM (CASE WHEN status IN ('Pending', 'Assigned', 'In-Progress') THEN 1 ELSE 0 END), 0) AS active_trips,
+                ROUND(COALESCE(SUM (CASE WHEN status = 'Completed' AND payment_status = 'Paid' THEN fare ELSE 0.0 END), 0.0), 2) AS collected_revenue,
+                ROUND(COALESCE(SUM (CASE WHEN status = 'Completed' AND payment_status = 'Unpaid' THEN fare ELSE 0.0 END), 0.0), 2) AS pending_revenue,
+                ROUND(COALESCE(SUM (CASE WHEN status != 'Cancelled' THEN fare ELSE 0.0 END), 0.0), 2) AS total_billed
+            FROM bookings
+            WHERE trip_date LIKE ?
+            GROUP BY trip_date
+            ORDER BY trip_date ASC
+            """,
+            (f"{clean_ym}%",),
+        )
+        rows = [list(r) for r in cursor.fetchall()]
+        return headers, rows
+        
     def get_recent_audit_logs (self, limit: int = 100) -> list[dict[str, Any]]:
-        """ Return the most recent audit trail entries with resolved actor names."""
+        """ Return the most recent audit trail entries with resolved actor names. Populates the on-screen StyleTreeview table."""
         # Safe limit between 1 and 1000 to protect UI memory
         safe_limit = max(1, min(int(limit), 1000))
         
@@ -175,3 +209,32 @@ class ReportModel:
             (safe_limit,),
         )
         return [dict(r) for r in cursor.fetchall()]
+     
+    def  get_audit_export_rows(self, year_month: str) -> tuple[list[str], list[list[Any]]]:
+     """ Returns (headers, rows) for the system audit trail entries in 'YYYY-MM'. Generates the monthly CSV file /exports"""
+     clean_ym = self._normalize_year_month(year_month)
+     
+     headers = [
+         "Log ID",
+         "Timestamp",
+         "User Name",
+         "Role",
+         "Action Type",
+         "Target Entity",
+         "Details",
+     ]
+     cursor = self.conn.cursor()
+     cursor.execute(
+             """ 
+            SELECT a.log_id, a.timestamp,
+                   COALESCE(u.full_name, 'System') AS actor_name,
+                   a.actor_role, a.action_type, a.target_entity, a.details
+            FROM audit_logs a
+            LEFT JOIN users u ON a.actor_user_id = u.user_id
+            WHERE a.timestamp LIKE?
+            ORDER BY a.log_id ASC
+            """,
+            (f"{clean_ym}%",),
+     )
+     rows = [list(r) for r in cursor.fetchall()]
+     return headers, rows 
